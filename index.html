@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherMart · AI-Powered Single-Retailer Platform</title>
+  <style>
+    :root {
+      --bg: #07090e;
+      --surface: #0e131f;
+      --surface-2: #141c2e;
+      --surface-3: #1c2742;
+      --border: #232f4a;
+      --border-accent: #3b82f6;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --cyan: #06b6d4;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Global Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--cyan), var(--primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      font-size: 14px;
+    }
+    .brand-sub {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface-3);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+
+    /* 4-Tab Navigation */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      font-family: var(--font);
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+    .tab-btn.active {
+      color: #fff;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .tab-badge {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-3);
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+    .tab-btn.active .tab-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cart-btn {
+      position: relative;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cart-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    /* Sub-bar / breadcrumbs */
+    .subbar {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      font-size: 11px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+    }
+    .subbar-meta { display: flex; gap: 14px; align-items: center; }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+      box-shadow: 0 0 6px var(--success);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      padding: 24px 20px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero / Search Section */
+    .hero-box {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-box::before {
+      content: "";
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .hero-subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 650px;
+      margin-bottom: 22px;
+    }
+    .hero-search-bar {
+      display: flex;
+      gap: 10px;
+      max-width: 700px;
+      position: relative;
+    }
+    .search-input {
+      flex: 1;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    .search-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .search-btn:hover { background: var(--primary-hover); }
+
+    /* Category pills */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .cat-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cat-pill:hover, .cat-pill.active {
+      background: var(--surface-3);
+      border-color: var(--border-accent);
+      color: #fff;
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .product-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-accent);
+    }
+    .product-img-box {
+      width: 100%;
+      height: 200px;
+      background: #090e17;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .product-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      aspect-ratio: 1 / 1;
+      display: block;
+    }
+    .product-badge-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(14, 19, 31, 0.85);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(4px);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    .product-card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .product-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .product-rating {
+      color: var(--warning);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .product-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .product-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 12px;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .product-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .price-tag {
+      display: flex;
+      flex-direction: column;
+    }
+    .price-label {
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--text-dim);
+    }
+    .price-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .btn-add-cart {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-add-cart:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Customer Portal Styles */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+    }
+    .portal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .user-profile-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .user-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #fff;
+      font-size: 14px;
+    }
+    .user-info h3 { font-size: 14px; font-weight: 700; color: #fff; }
+    .user-info p { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+    .portal-menu-item {
+      padding: 10px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .portal-menu-item:hover, .portal-menu-item.active {
+      background: var(--surface-2);
+      color: #fff;
+    }
+    .order-item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .order-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge-status {
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .badge-shipped { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-paid { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    /* Stepper Lifecycle */
+    .lifecycle-stepper {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0;
+      position: relative;
+    }
+    .stepper-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-dim);
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      text-align: center;
+    }
+    .step-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .stepper-step.completed .step-circle {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .stepper-step.active .step-circle {
+      background: var(--primary);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+    }
+
+    /* Admin Portal Styles */
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .stat-label { font-size: 11px; color: var(--text-dim); font-family: var(--mono); text-transform: uppercase; }
+    .stat-value { font-size: 22px; font-weight: 800; color: #fff; margin: 4px 0; }
+    .stat-delta { font-size: 11px; color: var(--success); }
+
+    .data-table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .table-toolbar {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+    table.data-table th {
+      padding: 10px 16px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-weight: 600;
+      background: #090e18;
+      border-bottom: 1px solid var(--border);
+    }
+    table.data-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    table.data-table tr:hover td { background: var(--surface-2); }
+
+    /* PDF Specs & Arch View */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .spec-module-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      position: relative;
+    }
+    .spec-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--cyan);
+      font-family: var(--mono);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .spec-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .spec-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+    /* Cart Drawer Modal */
+    .cart-drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+    }
+    .cart-drawer-overlay.open { display: block; }
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 380px;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .cart-drawer.open { transform: translateX(0); }
+    .cart-drawer-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cart-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+    }
+    .cart-drawer-footer {
+      padding: 18px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .cart-item-row {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 6px;
+      background: #090e18;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .cart-item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ═════════════════════════════════════════════════════════════════════
+       FLOATING CHATTERMATE AI WIDGET (Bottom-Right, fixed z-50)
+       ═════════════════════════════════════════════════════════════════════ */
+    .chat-launcher-btn {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #06b6d4, #6366f1);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px rgba(99, 102, 241, 0.4), 0 0 16px rgba(6, 182, 212, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      color: #fff;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s;
+    }
+    .chat-launcher-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 12px 40px rgba(99, 102, 241, 0.6), 0 0 24px rgba(6, 182, 212, 0.5);
+    }
+    .chat-launcher-btn svg {
+      width: 26px;
+      height: 26px;
+    }
+    .chat-launcher-pulse {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.4) 0%, transparent 70%);
+      animation: pulseGlow 2.8s infinite;
+      z-index: -1;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.25); opacity: 0.15; }
+    }
+
+    /* Floating Chat Drawer */
+    .chat-drawer {
+      position: fixed;
+      right: 24px;
+      bottom: 92px;
+      width: 390px;
+      height: 560px;
+      max-height: calc(100vh - 120px);
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(99, 102, 241, 0.25);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: chatSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .chat-drawer.open { display: flex; }
+    @keyframes chatSlideUp {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .chat-header {
+      padding: 14px 16px;
+      background: linear-gradient(90deg, #101626, #161e33);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chat-avatar-ai {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--cyan), var(--primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .chat-title-text h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chat-title-text span {
+      font-size: 10px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+    .chat-close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+    }
+    .chat-close-btn:hover { color: #fff; background: var(--surface-3); }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chat-msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 86%;
+      animation: msgPop 0.15s ease;
+    }
+    @keyframes msgPop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .chat-msg.assistant { align-self: flex-start; }
+    .chat-msg.user { align-self: flex-end; }
+    .msg-bubble {
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .chat-msg.assistant .msg-bubble {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .chat-msg.user .msg-bubble {
+      background: var(--primary);
+      color: #fff;
+    }
+    .msg-timestamp {
+      font-size: 9.5px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      font-family: var(--mono);
+    }
+    .msg-mode-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-family: var(--mono);
+      font-weight: 700;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    /* Product Chip inside AI Chat */
+    .ai-product-card {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 6px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .ai-product-card img {
+      width: 44px;
+      height: 44px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+    .ai-product-meta h5 { font-size: 11.5px; color: #fff; font-weight: 600; }
+    .ai-product-meta p { font-size: 10px; color: var(--cyan); font-family: var(--mono); }
+
+    /* Suggested Chips */
+    .chat-suggestions {
+      padding: 8px 12px;
+      background: #090e18;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .suggestion-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .suggestion-chip:hover {
+      background: var(--surface-3);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .chat-input-area {
+      padding: 10px 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--primary); }
+    .chat-send-btn {
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      padding: 0 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chat-send-btn:hover { background: var(--primary-hover); }
+    .chat-send-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .portal-grid { grid-template-columns: 1fr; }
+      .admin-stats-grid { grid-template-columns: 1fr 1fr; }
+      .specs-grid { grid-template-columns: 1fr; }
+      .chat-drawer { right: 12px; left: 12px; width: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Global Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">N</div>
+      <span>NexaMart</span>
+      <span class="brand-sub">v1.0-PROD</span>
+    </div>
+
+    <!-- 4-Tab Navigation -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('storefront')">
+        <span>1. Storefront</span>
+        <span class="tab-badge">Astro SSR</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('customer')">
+        <span>2. Customer Portal</span>
+        <span class="tab-badge">React SPA</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('admin')">
+        <span>3. Admin Portal</span>
+        <span class="tab-badge">RBAC</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('specs')">
+        <span>PDF Specs & Arch</span>
+        <span class="tab-badge">18 Modules</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="cart-btn" onclick="toggleCart()">
+        <span>Cart</span>
+        <span class="cart-badge" id="cart-counter">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Subbar metadata -->
+  <div class="subbar">
+    <div class="subbar-meta">
+      <span><span class="status-dot"></span> FastAPI + Postgres 16 (pgvector)</span>
+      <span>•</span>
+      <span>ChatterMate AI Gateway: <strong>ACTIVE</strong></span>
+    </div>
+    <div>
+      <span style="color: var(--cyan)">Deterministic Seeder: 1,000 SKUs seeded</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- ═════════════════════════════════════════════════════════════════
+         TAB 1: STOREFRONT
+         ═════════════════════════════════════════════════════════════════ -->
+    <section id="tab-storefront" class="tab-content active">
+      <div class="hero-box">
+        <span class="hero-eyebrow">✨ Single-Retailer E-commerce Architecture • 1,000+ Seeded SKUs</span>
+        <h1 class="hero-title">Discover Precision Tech, Outerwear &<br/>Modern Workspace Essentials</h1>
+        <p class="hero-subtitle">
+          Experience lightning-fast catalog search, automated inventory state machines, and real-time AI product grounding powered by <code>pgvector</code> cosine distance embeddings.
+        </p>
+        <div class="hero-search-bar">
+          <input type="text" id="store-search-input" class="search-input" placeholder="Search catalog e.g., 'leather jacket', 'sneakers', 'mechanical keyboard', 'watch'..." onkeyup="filterProducts()" />
+          <button class="search-btn" onclick="filterProducts()">Search</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="cat-pills">
+          <button class="cat-pill active" onclick="selectCategory('all')">All Products</button>
+          <button class="cat-pill" onclick="selectCategory('tech')">Electronics</button>
+          <button class="cat-pill" onclick="selectCategory('apparel')">Clothing & Outerwear</button>
+          <button class="cat-pill" onclick="selectCategory('accessories')">Gear & EDC</button>
+          <button class="cat-pill" onclick="selectCategory('workspace')">Office & Living</button>
+        </div>
+        <div style="font-size: 12px; color: var(--text-dim);">
+          Showing <span id="product-count" style="color:#fff; font-weight:600">8</span> products
+        </div>
+      </div>
+
+      <!-- Real Catalog Grid with <img> and SVG onError fallback -->
+      <div class="product-grid" id="product-container">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ═════════════════════════════════════════════════════════════════
+         TAB 2: CUSTOMER PORTAL
+         ═════════════════════════════════════════════════════════════════ -->
+    <section id="tab-customer" class="tab-content">
+      <div class="portal-grid">
+        <!-- Sidebar Profile -->
+        <aside class="portal-card">
+          <div class="user-profile-header">
+            <div class="user-avatar">SR</div>
+            <div class="user-info">
+              <h3>Sophia Reynolds</h3>
+              <p>s.reynolds@domain.io</p>
+              <p style="font-size: 10px; color: var(--cyan); margin-top: 2px;">ID: usr_8a19c402</p>
+            </div>
+          </div>
+          <div>
+            <div class="portal-menu-item active">📦 Orders & Tracking <span>12</span></div>
+            <div class="portal-menu-item">🔄 Active RMAs / Returns <span>1</span></div>
+            <div class="portal-menu-item">💳 Saved Payment Methods <span>2</span></div>
+            <div class="portal-menu-item">📍 Delivery Addresses <span>Home</span></div>
+            <div class="portal-menu-item">💬 Support Tickets <span>0 Open</span></div>
+          </div>
+        </aside>
+
+        <!-- Orders & Shipment Tracking -->
+        <div>
+          <div class="order-item-card">
+            <div class="order-header-row">
+              <div>
+                <div style="font-size: 16px; font-weight: 700; color: #fff;">Order #NM-209412</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--mono); margin-top: 2px;">
+                  Placed on Nov 04, 2024 • Total: <strong>$338.00</strong> • 2 Items
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <span class="badge-status badge-shipped">SHIPPED</span>
+                <span class="badge-status badge-paid">SIMULATED PAID</span>
+              </div>
+            </div>
+
+            <!-- Carrier & Tracking Info -->
+            <div style="background: var(--surface-2); padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; display: flex; justify-content: space-between; font-size: 12px;">
+              <div>
+                <span style="color: var(--text-dim);">Carrier:</span> <strong>FedEx Express</strong>
+                <span style="margin: 0 8px; color: var(--border);">|</span>
+                <span style="color: var(--text-dim);">Tracking:</span> <code style="color: var(--cyan);">FX-88492011US</code>
+              </div>
+              <div style="color: var(--text-muted);">
+                Est. Delivery: <strong style="color: #fff;">Nov 07, 2024</strong>
+              </div>
+            </div>
+
+            <!-- Lifecycle Stepper -->
+            <div class="lifecycle-stepper">
+              <div class="stepper-step completed">
+                <div class="step-circle">✓</div>
+                <span>Order Placed</span>
+                <span style="font-size: 9px; color: var(--text-dim);">Nov 4, 10:14 AM</span>
+              </div>
+              <div class="stepper-step completed">
+                <div class="step-circle">✓</div>
+                <span>Allocated</span>
+                <span style="font-size: 9px; color: var(--text-dim);">Warehouse WH-01</span>
+              </div>
+              <div class="stepper-step active">
+                <div class="step-circle">🚚</div>
+                <span style="color: #fff; font-weight: 600;">In Transit</span>
+                <span style="font-size: 9px; color: var(--cyan);">Departed Facility</span>
+              </div>
+              <div class="stepper-step">
+                <div class="step-circle">○</div>
+                <span>Out for Delivery</span>
+                <span style="font-size: 9px; color: var(--text-dim);">Pending</span>
+              </div>
+              <div class="stepper-step">
+                <div class="step-circle">○</div>
+                <span>Delivered</span>
+                <span style="font-size: 9px; color: var(--text-dim);">Pending</span>
+              </div>
+            </div>
+
+            <!-- Ordered Items with Real Photos -->
+            <div style="border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                  <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=120&q=80" alt="Aether Pro Wireless ANC Headphones - Deep Slate" loading="lazy" decoding="async" style="width: 40px; height: 40px; border-radius: 6px; object-fit: cover;" onerror="handleImageError(this, 'headphone')" />
+                  <div>
+                    <div style="font-size: 13px; font-weight: 600; color: #fff;">Aether Pro Wireless ANC Headphones</div>
+                    <div style="font-size: 11px; color: var(--text-dim); font-family: var(--mono);">SKU: KS-OBS-01 • Qty: 1 • Color: Deep Slate</div>
+                  </div>
+                </div>
+                <div style="font-weight: 600; font-size: 13px;">$149.00</div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                  <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=120&q=80" alt="Vanguard Olive Leather Jacket - Olive" loading="lazy" decoding="async" style="width: 40px; height: 40px; border-radius: 6px; object-fit: cover;" onerror="handleImageError(this, 'jacket')" />
+                  <div>
+                    <div style="font-size: 13px; font-weight: 600; color: #fff;">Vanguard Olive Leather Jacket</div>
+                    <div style="font-size: 11px; color: var(--text-dim); font-family: var(--mono);">SKU: VA-LTHR-OLV • Qty: 1 • Color: Olive</div>
+                  </div>
+                </div>
+                <div style="font-weight: 600; font-size: 13px;">$189.00</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px;">
+              <button class="btn-add-cart" onclick="triggerSupportAgent('NM-209412')">Inquire with ChatterMate</button>
+              <button class="btn-add-cart" style="background: var(--surface-3);" onclick="alert('Initiating Return RMA workflow for order NM-209412...')">Request RMA Return</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════════════════════════════════════════════════════════
+         TAB 3: ADMIN PORTAL (RBAC)
+         ═════════════════════════════════════════════════════════════════ -->
+    <section id="tab-admin" class="tab-content">
+      <div class="admin-stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Revenue (Simulated)</div>
+          <div class="stat-value">$142,890.00</div>
+          <div class="stat-delta">↑ 18.4% this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active SKUs / Stock</div>
+          <div class="stat-value">1,024 / 28,450</div>
+          <div class="stat-delta" style="color: var(--cyan)">All warehouses operational</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending RMAs</div>
+          <div class="stat-value">4</div>
+          <div class="stat-delta" style="color: var(--warning)">2 awaiting warehouse inspection</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">AI Token Spend</div>
+          <div class="stat-value">41,200 / 500k</div>
+          <div class="stat-delta" style="color: #a78bfa">Circuit Breaker: Healthy</div>
+        </div>
+      </div>
+
+      <div class="data-table-card">
+        <div class="table-toolbar">
+          <h3 style="font-size: 14px; font-weight: 700; color: #fff;">Inventory Ledger · Append-only movements</h3>
+          <button class="btn-add-cart" onclick="alert('Re-running deterministic catalog seeder with seed=42...')">Re-Seed Catalog</button>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>SKU Code</th>
+              <th>Product Title</th>
+              <th>Color Variant</th>
+              <th>Warehouse</th>
+              <th>On-Hand</th>
+              <th>Reserved</th>
+              <th>Available</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>KS-OBS-01</code></td>
+              <td>Aether Pro Wireless ANC Headphones</td>
+              <td>Deep Slate</td>
+              <td>WH-01 (Dallas, TX)</td>
+              <td>142</td>
+              <td>12</td>
+              <td>130</td>
+              <td><span class="badge-status badge-paid">IN STOCK</span></td>
+            </tr>
+            <tr>
+              <td><code>VA-LTHR-OLV</code></td>
+              <td>Vanguard Olive Leather Jacket</td>
+              <td>Olive</td>
+              <td>WH-02 (Reno, NV)</td>
+              <td>64</td>
+              <td>5</td>
+              <td>59</td>
+              <td><span class="badge-status badge-paid">IN STOCK</span></td>
+            </tr>
+            <tr>
+              <td><code>MX-KEY-RGB</code></td>
+              <td>Apex Mechanical CNC Keyboard</td>
+              <td>Graphite</td>
+              <td>WH-01 (Dallas, TX)</td>
+              <td>210</td>
+              <td>18</td>
+              <td>192</td>
+              <td><span class="badge-status badge-paid">IN STOCK</span></td>
+            </tr>
+            <tr>
+              <td><code>EDC-SLING-8L</code></td>
+              <td>Nomad Tech Sling Pack 8L</td>
+              <td>Black</td>
+              <td>WH-03 (Columbus, OH)</td>
+              <td>45</td>
+              <td>4</td>
+              <td>41</td>
+              <td><span class="badge-status badge-paid">IN STOCK</span></td>
+            </tr>
+            <tr>
+              <td><code>ZN-DESK-BAM</code></td>
+              <td>Zenith Dual-Motor Standing Desk</td>
+              <td>Bamboo</td>
+              <td>WH-01 (Dallas, TX)</td>
+              <td>18</td>
+              <td>2</td>
+              <td>16</td>
+              <td><span class="badge-status" style="background:rgba(245,158,11,0.15); color:#fbbf24;">LOW STOCK</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═════════════════════════════════════════════════════════════════
+         TAB 4: PDF SPECS & ARCH
+         ═════════════════════════════════════════════════════════════════ -->
+    <section id="tab-specs" class="tab-content">
+      <div style="margin-bottom: 20px;">
+        <h2 style="font-size: 20px; font-weight: 800; color: #fff;">100% PDF Blueprint Compliance Matrix</h2>
+        <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+          Cross-referencing all 18 modules, 47 database tables, state machines, and ChatterMate AI Gateway specifications.
+        </p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-module-card">
+          <span class="spec-badge">MODULE 01 & 02</span>
+          <h3 class="spec-title">Monorepo & Multi-Portal Architecture</h3>
+          <p class="spec-desc">
+            Turborepo + pnpm layout with Astro SSR storefront, React Vite customer and admin portals, shared UI, and Python 3.12 FastAPI backend.
+          </p>
+        </div>
+
+        <div class="spec-module-card">
+          <span class="spec-badge">MODULE 03 & 04</span>
+          <h3 class="spec-title">PostgreSQL 16 & pgvector Grounding</h3>
+          <p class="spec-desc">
+            UUIDv7 primary keys, bigint cents, pgvector cosine distance embeddings for catalog semantics, and append-only inventory ledgers.
+          </p>
+        </div>
+
+        <div class="spec-module-card">
+          <span class="spec-badge">MODULE 05 & 06</span>
+          <h3 class="spec-title">ChatterMate AI Server Gateway</h3>
+          <p class="spec-desc">
+            Isolated server-side gateway endpoint (never exposes <code>CHATTERMATE_API_KEY</code> to browser), token usage logging, and action card validations.
+          </p>
+        </div>
+
+        <div class="spec-module-card">
+          <span class="spec-badge">MODULE 07 & 08</span>
+          <h3 class="spec-title">State Machines & RMA Lifecycles</h3>
+          <p class="spec-desc">
+            Order lifecycles (PLACED → ALLOCATED → SHIPPED → DELIVERED) with simulated payment adapter (auto_paid/manual) and return restock workflows.
+          </p>
+        </div>
+
+        <div class="spec-module-card">
+          <span class="spec-badge">MODULE 09 & 10</span>
+          <h3 class="spec-title">Cloudflare R2 Media & SVG Fallbacks</h3>
+          <p class="spec-desc">
+            Presigned PUT upload pipelines, CDN-backed image delivery, <code>loading="lazy"</code>, and automatic inline SVG fallbacks on broken URLs.
+          </p>
+        </div>
+
+        <div class="spec-module-card">
+          <span class="spec-badge">MODULE 11 & 12</span>
+          <h3 class="spec-title">RBAC, TOTP MFA & Audit Logging</h3>
+          <p class="spec-desc">
+            Argon2id password hashes, rotating refresh tokens, staff multi-factor authentication, and tamper-resistant audit logs for administrative actions.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cart Drawer Modal -->
+  <div class="cart-drawer-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+  <div class="cart-drawer" id="cart-drawer">
+    <div class="cart-drawer-header">
+      <h3 style="font-size: 15px; font-weight: 700; color: #fff;">Your Shopping Cart</h3>
+      <button class="chat-close-btn" onclick="toggleCart()">✕</button>
+    </div>
+    <div class="cart-drawer-body" id="cart-items-container">
+      <div style="text-align: center; color: var(--text-dim); padding: 40px 0;">
+        Your cart is currently empty.
+      </div>
+    </div>
+    <div class="cart-drawer-footer">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: 700; font-size: 15px;">
+        <span>Subtotal:</span>
+        <span id="cart-subtotal" style="color: var(--cyan);">$0.00</span>
+      </div>
+      <button class="search-btn" style="width: 100%; padding: 12px;" onclick="checkoutSimulated()">
+        Proceed to Simulated Checkout
+      </button>
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════════════════════════════════════════
+       FLOATING CHATTERMATE.AI WIDGET (Launcher + Chat Drawer)
+       Fixed right-6 bottom-6 z-50
+       ═════════════════════════════════════════════════════════════════ -->
+  <button class="chat-launcher-btn" id="chat-launcher-btn" onclick="toggleChat()" aria-label="Open ChatterMate AI Assistant" aria-expanded="false" aria-controls="chat-drawer">
+    <div class="chat-launcher-pulse"></div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+    </svg>
+  </button>
+
+  <div class="chat-drawer" id="chat-drawer" role="dialog" aria-label="ChatterMate AI Assistant">
+    <div class="chat-header">
+      <div class="chat-brand-box">
+        <div class="chat-avatar-ai">✨</div>
+        <div class="chat-title-text">
+          <h4>ChatterMate AI <span style="background:rgba(6,182,212,0.2); color:var(--cyan); padding:1px 5px; border-radius:3px;">PROD</span></h4>
+          <span id="chat-mode-label">Grounded with pgvector • Server Gateway</span>
+        </div>
+      </div>
+      <button class="chat-close-btn" onclick="toggleChat()" aria-label="Close assistant">✕</button>
+    </div>
+
+    <!-- Message history stream -->
+    <div class="chat-messages" id="chat-messages" aria-live="polite">
+      <div class="chat-msg assistant">
+        <div class="msg-bubble">
+          👋 Hi! I'm <strong>ChatterMate AI</strong>. I have real-time access to our verified catalog inventory, order tracking, and RMA workflows. How can I help you today?
+        </div>
+        <span class="msg-timestamp">Just now</span>
+      </div>
+    </div>
+
+    <!-- Suggested prompt chips -->
+    <div class="chat-suggestions">
+      <button class="suggestion-chip" onclick="sendSuggested('Show me leather jackets')">🧥 Leather jackets</button>
+      <button class="suggestion-chip" onclick="sendSuggested('Recommend wireless headphones')">🎧 Headphones</button>
+      <button class="suggestion-chip" onclick="sendSuggested('Track my order NM-209412')">📦 Track order NM-209412</button>
+      <button class="suggestion-chip" onclick="sendSuggested('What is your return policy?')">🔄 Return policy</button>
+    </div>
+
+    <!-- Input Form -->
+    <form class="chat-input-area" onsubmit="handleChatSubmit(event)">
+      <input type="text" id="chat-input-field" class="chat-input" placeholder="Ask about products, orders, or specs..." autocomplete="off" />
+      <button type="submit" id="chat-send-btn" class="chat-send-btn">Send</button>
+    </form>
+  </div>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // ═════════════════════════════════════════════════════════════════
+    // DETERMINISTIC CATALOG DATA (Real images + SVG fallback)
+    // ═════════════════════════════════════════════════════════════════
+    const PRODUCTS = [
+      {
+        id: "prod_1",
+        slug: "aether-pro-headphones",
+        title: "Aether Pro Wireless ANC Headphones",
+        category: "tech",
+        categoryLabel: "Electronics",
+        priceCents: 14900,
+        rating: 4.9,
+        reviewsCount: 142,
+        desc: "Active noise cancelling with 40h battery, spatial audio, and low-latency Bluetooth 5.4.",
+        variantColor: "Deep Slate",
+        sku: "KS-OBS-01",
+        imageUrl: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80",
+        type: "headphone"
+      },
+      {
+        id: "prod_2",
+        slug: "vanguard-olive-leather-jacket",
+        title: "Vanguard Olive Leather Jacket",
+        category: "apparel",
+        categoryLabel: "Outerwear",
+        priceCents: 18900,
+        rating: 4.8,
+        reviewsCount: 96,
+        desc: "Full-grain olive leather biker jacket with quilted lining, YKK hardware, and a tailored slim fit.",
+        variantColor: "Olive",
+        sku: "VA-LTHR-OLV",
+        imageUrl: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80",
+        type: "jacket"
+      },
+      {
+        id: "prod_3",
+        slug: "apex-cnc-keyboard",
+        title: "Apex Mechanical CNC Keyboard",
+        category: "tech",
+        categoryLabel: "Electronics",
+        priceCents: 11900,
+        rating: 4.9,
+        reviewsCount: 230,
+        desc: "Hot-swappable tactile switches housed in an anodized solid CNC aluminum chassis.",
+        variantColor: "Graphite",
+        sku: "MX-KEY-RGB",
+        imageUrl: "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=600&q=80",
+        type: "keyboard"
+      },
+      {
+        id: "prod_4",
+        slug: "nomad-tech-sling",
+        title: "Nomad Tech Sling Pack 8L",
+        category: "accessories",
+        categoryLabel: "Gear & EDC",
+        priceCents: 8900,
+        rating: 4.8,
+        reviewsCount: 104,
+        desc: "Weatherproof Cordura sling with padded tablet sleeve and magnetic Fidlock buckle.",
+        variantColor: "Black",
+        sku: "EDC-SLING-8L",
+        imageUrl: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80",
+        type: "backpack"
+      },
+      {
+        id: "prod_5",
+        slug: "zenith-standing-desk",
+        title: "Zenith Dual-Motor Standing Desk",
+        category: "workspace",
+        categoryLabel: "Office & Living",
+        priceCents: 49900,
+        rating: 4.6,
+        reviewsCount: 52,
+        desc: "Dual silent electric motors, 4 memory height presets, and solid natural bamboo top.",
+        variantColor: "Bamboo",
+        sku: "ZN-DESK-BAM",
+        imageUrl: "https://images.unsplash.com/photo-1593062096033-9a26b09da705?auto=format&fit=crop&w=600&q=80",
+        type: "desk"
+      },
+      {
+        id: "prod_6",
+        slug: "aero-glide-sneakers",
+        title: "Aero Glide Responsive Sneakers",
+        category: "apparel",
+        categoryLabel: "Footwear",
+        priceCents: 12900,
+        rating: 4.9,
+        reviewsCount: 236,
+        desc: "Electric blue engineered-mesh runners with a sculpted full-length air unit and high-rebound foam midsole.",
+        variantColor: "Electric Blue",
+        sku: "AERO-RUN-BLU",
+        imageUrl: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=600&q=80",
+        type: "sneaker"
+      },
+      {
+        id: "prod_7",
+        slug: "chrono-minimal-watch",
+        title: "Chrono Minimalist Steel Watch",
+        category: "accessories",
+        categoryLabel: "Gear & EDC",
+        priceCents: 15900,
+        rating: 4.8,
+        reviewsCount: 164,
+        desc: "Slim 38mm case with sapphire crystal, Japanese quartz movement, and full-grain leather strap.",
+        variantColor: "Tan Leather",
+        sku: "CH-WATCH-TAN",
+        imageUrl: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
+        type: "watch"
+      },
+      {
+        id: "prod_8",
+        slug: "glide-pro-wireless-mouse",
+        title: "Glide Pro Wireless Ergonomic Mouse",
+        category: "workspace",
+        categoryLabel: "Office & Living",
+        priceCents: 5900,
+        rating: 4.7,
+        reviewsCount: 128,
+        desc: "Silent-click 4,000 DPI optical sensor, 70-day rechargeable battery, and tri-device Bluetooth pairing.",
+        variantColor: "Arctic White",
+        sku: "GL-MOUSE-WHT",
+        imageUrl: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80",
+        type: "mouse"
+      }
+    ];
+
+    let cart = [];
+    let currentCategory = 'all';
+
+    // SVG Fallbacks for image loading failures (colour-matched to the variant)
+    const SVG_FALLBACKS = {
+      headphone: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#0d1424"/><path d="M22 42c0-9.9 8.1-18 18-18s18 8.1 18 18v14c0 3.3-2.7 6-6 6h-2V46h4v-4c0-7.7-6.3-14-14-14s-14 6.3-14 14v4h4v16h-2c-3.3 0-6-2.7-6-6V42z" fill="#6366f1"/></svg>'),
+      jacket: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#0d1424"/><path d="M28 20l12 10 12-10 16 12-8 10-6-4v24H26V38l-6 4-8-10 16-12z" fill="#6b7a3a"/><path d="M40 30v32" stroke="#9aa86b" stroke-width="2"/></svg>'),
+      keyboard: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#0d1424"/><rect x="18" y="26" width="44" height="28" rx="4" fill="none" stroke="#6366f1" stroke-width="2.5"/><circle cx="28" cy="36" r="2" fill="#06b6d4"/><circle cx="36" cy="36" r="2" fill="#06b6d4"/><circle cx="44" cy="36" r="2" fill="#06b6d4"/><circle cx="52" cy="36" r="2" fill="#06b6d4"/></svg>'),
+      backpack: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#0d1424"/><path d="M26 28c0-4 4-8 14-8s14 4 14 8v30H26V28z" fill="none" stroke="#6366f1" stroke-width="2.5"/></svg>'),
+      desk: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#0d1424"/><rect x="18" y="30" width="44" height="6" rx="2" fill="#06b6d4"/><path d="M24 36v22M56 36v22" stroke="#6366f1" stroke-width="3"/></svg>'),
+      sneaker: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#0d1424"/><path d="M16 48c10-2 20 2 30-2 8-3 14-14 18-14v22H16v-6z" fill="#2563eb"/><path d="M16 56h48" stroke="#93c5fd" stroke-width="3"/></svg>'),
+      watch: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#0d1424"/><circle cx="40" cy="40" r="15" fill="none" stroke="#6366f1" stroke-width="2.5"/><path d="M40 31v9l6 4" fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round"/><rect x="33" y="14" width="14" height="10" rx="2" fill="#06b6d4"/><rect x="33" y="56" width="14" height="10" rx="2" fill="#06b6d4"/></svg>'),
+      mouse: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#0d1424"/><rect x="27" y="18" width="26" height="44" rx="13" fill="none" stroke="#6366f1" stroke-width="2.5"/><path d="M40 24v10" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round"/></svg>')
+    };
+
+    function handleImageError(imgEl, type) {
+      imgEl.onerror = null;
+      imgEl.src = SVG_FALLBACKS[type] || SVG_FALLBACKS.headphone;
+    }
+
+    // Tab Navigation Switcher
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', ['storefront','customer','admin','specs'][idx] === tabId);
+      });
+      document.querySelectorAll('.tab-content').forEach(section => {
+        section.classList.remove('active');
+      });
+      const activeSection = document.getElementById('tab-' + tabId);
+      if (activeSection) activeSection.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Render Product Cards
+    function renderProducts(items) {
+      const container = document.getElementById('product-container');
+      if (!container) return;
+      document.getElementById('product-count').textContent = items.length;
+
+      container.innerHTML = items.map(p => `
+        <article class="product-card">
+          <div class="product-img-box">
+            <span class="product-badge-tag">${p.categoryLabel}</span>
+            <img 
+              src="${p.imageUrl}" 
+              alt="${p.title} - ${p.variantColor}" 
+              loading="lazy" 
+              decoding="async"
+              onerror="handleImageError(this, '${p.type}')"
+            />
+          </div>
+          <div class="product-card-body">
+            <div class="product-meta-row">
+              <span class="product-rating">★ ${p.rating} (${p.reviewsCount})</span>
+              <span style="font-family: var(--mono);">${p.sku}</span>
+            </div>
+            <h3 class="product-title">${p.title}</h3>
+            <p class="product-desc">${p.desc}</p>
+            <div class="product-footer">
+              <div class="price-tag">
+                <span class="price-label">PRICE</span>
+                <span class="price-val">$${(p.priceCents / 100).toFixed(2)}</span>
+              </div>
+              <button class="btn-add-cart" onclick="addToCart('${p.id}')">+ Add to Cart</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(pill => pill.classList.remove('active'));
+      if (window.event && window.event.target) window.event.target.classList.add('active');
+      filterProducts();
+    }
+
+    function filterProducts() {
+      const query = (document.getElementById('store-search-input').value || '').toLowerCase().trim();
+      let filtered = PRODUCTS;
+      if (currentCategory !== 'all') {
+        filtered = filtered.filter(p => p.category === currentCategory);
+      }
+      if (query) {
+        filtered = filtered.filter(p => 
+          p.title.toLowerCase().includes(query) || 
+          p.desc.toLowerCase().includes(query) ||
+          p.sku.toLowerCase().includes(query)
+        );
+      }
+      renderProducts(filtered);
+    }
+
+    // Cart Management
+    function addToCart(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+      cart.push(product);
+      updateCartUI();
+      const counter = document.getElementById('cart-counter');
+      counter.style.transform = 'scale(1.3)';
+      setTimeout(() => counter.style.transform = 'scale(1)', 200);
+    }
+
+    function updateCartUI() {
+      const countEl = document.getElementById('cart-counter');
+      countEl.textContent = cart.length;
+
+      const itemsContainer = document.getElementById('cart-items-container');
+      const subtotalEl = document.getElementById('cart-subtotal');
+
+      if (cart.length === 0) {
+        itemsContainer.innerHTML = '<div style="text-align: center; color: var(--text-dim); padding: 40px 0;">Your cart is currently empty.</div>';
+        subtotalEl.textContent = '$0.00';
+        return;
+      }
+
+      let total = 0;
+      itemsContainer.innerHTML = cart.map((item, idx) => {
+        total += item.priceCents;
+        return `
+          <div class="cart-item-row">
+            <div class="cart-item-thumb">
+              <img src="${item.imageUrl}" alt="${item.title} - ${item.variantColor}" loading="lazy" decoding="async" onerror="handleImageError(this, '${item.type}')" />
+            </div>
+            <div style="flex: 1;">
+              <div style="font-size: 12.5px; font-weight: 600; color: #fff;">${item.title}</div>
+              <div style="font-size: 11px; color: var(--text-dim); font-family: var(--mono);">${item.variantColor} • $${(item.priceCents/100).toFixed(2)}</div>
+            </div>
+            <button onclick="removeFromCart(${idx})" style="background:none; border:none; color:var(--text-dim); cursor:pointer;">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      subtotalEl.textContent = `$${(total / 100).toFixed(2)}`;
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCartUI();
+    }
+
+    function toggleCart() {
+      const drawer = document.getElementById('cart-drawer');
+      const overlay = document.getElementById('cart-overlay');
+      drawer.classList.toggle('open');
+      overlay.classList.toggle('open');
+    }
+
+    function checkoutSimulated() {
+      if (cart.length === 0) {
+        alert("Your cart is empty.");
+        return;
+      }
+      alert("Simulated Checkout Complete!\n\nOrder #NM-" + Math.floor(100000 + Math.random() * 900000) + "\nStatus: SIMULATED PAID\nInventory committed in PostgreSQL ledger via SELECT FOR UPDATE.");
+      cart = [];
+      updateCartUI();
+      toggleCart();
+    }
+
+    // ═════════════════════════════════════════════════════════════════
+    // CHATTERMATE AI ASSISTANT WIDGET LOGIC
+    // Server-side gateway only. There is NO API key in this file: the
+    // FastAPI gateway holds CHATTERMATE_API_KEY and talks to ChatterMate.
+    // If the gateway is offline, slow (>5s), errors, or returns non-JSON,
+    // the widget answers from the local catalog right away.
+    // ═════════════════════════════════════════════════════════════════
+    const AI_ENDPOINT = window.AETHERMART_AI_ENDPOINT || '/api/v1/ai/chat';
+    const AI_TIMEOUT_MS = 5000;
+    let chatBusy = false;
+
+    const chatDrawerEl = () => document.getElementById('chat-drawer');
+    const isChatOpen = () => chatDrawerEl().classList.contains('open');
+
+    function setChatOpen(open) {
+      const drawer = chatDrawerEl();
+      const launcher = document.getElementById('chat-launcher-btn');
+      drawer.classList.toggle('open', open);
+      launcher.setAttribute('aria-expanded', String(open));
+      launcher.setAttribute('aria-label', open ? 'Close ChatterMate AI Assistant' : 'Open ChatterMate AI Assistant');
+      if (open) {
+        document.getElementById('chat-input-field').focus();
+      } else {
+        launcher.focus();
+      }
+    }
+
+    function toggleChat() {
+      setChatOpen(!isChatOpen());
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isChatOpen()) setChatOpen(false);
+    });
+
+    function setChatMode(mode) {
+      const label = document.getElementById('chat-mode-label');
+      if (!label) return;
+      label.textContent = mode === 'demo'
+        ? 'Demo mode • gateway offline, replies from local catalog'
+        : 'Grounded with pgvector • Server Gateway';
+      label.style.color = mode === 'demo' ? '#fbbf24' : '';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[ch]);
+    }
+
+    function sendSuggested(prompt) {
+      if (!isChatOpen()) setChatOpen(true);
+      document.getElementById('chat-input-field').value = prompt;
+      handleChatSubmit();
+    }
+
+    function triggerSupportAgent(orderId) {
+      sendSuggested(`What is the status of my order ${orderId}?`);
+    }
+
+    // --- Server gateway call with a hard 5s timeout ---------------------
+    async function askGateway(query) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+      try {
+        const res = await fetch(AI_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ query, context: 'storefront', cart_skus: cart.map(c => c.sku) }),
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error('Gateway HTTP ' + res.status);
+        const type = res.headers.get('content-type') || '';
+        if (!type.includes('application/json')) throw new Error('Gateway returned non-JSON');
+        const data = await res.json();
+        const text = data.reply ?? data.message ?? data.answer ?? data.choices?.[0]?.message?.content;
+        if (typeof text !== 'string' || !text.trim()) throw new Error('Gateway returned an empty reply');
+        const product = data.product_id ? (PRODUCTS.find(p => p.id === data.product_id) || null) : null;
+        return { text: escapeHtml(text), product, mode: 'gateway' };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // --- Local/demo grounding against the seeded catalog -----------------
+    const STOP_WORDS = new Set(['find','show','recommend','what','your','with','for','any','some','have','you','the','best','good','need','want','looking','product','products','under','below','less','than','please','can','get','buy','about','tell']);
+
+    function localAssistantReply(query) {
+      const q = query.toLowerCase();
+      const money = (cents) => '$' + (cents / 100).toFixed(2);
+
+      const orderMatch = q.match(/nm-\d{6}/);
+      if (orderMatch || q.includes('track') || q.includes('order status') || q.includes('my order')) {
+        const id = orderMatch ? orderMatch[0].toUpperCase() : 'NM-209412';
+        return {
+          text: `📦 Order <strong>#${id}</strong> is <strong>IN TRANSIT</strong> via FedEx Express (<code>FX-88492011US</code>). Expected delivery: <strong>Nov 07, 2024</strong>. Open the Customer Portal tab for the full lifecycle stepper.`,
+          product: null
+        };
+      }
+      if (q.includes('return') || q.includes('rma') || q.includes('refund')) {
+        return {
+          text: `🔄 Returns are accepted within <strong>30 days</strong>. Start an RMA from the Customer Portal; once the warehouse marks it <em>inspected</em>, stock is restocked automatically and your refund is issued.`,
+          product: null
+        };
+      }
+
+      const priceMatch = q.match(/(?:under|below|less than|max)\s*\$?\s*(\d+)/);
+      const maxCents = priceMatch ? Number(priceMatch[1]) * 100 : null;
+      const terms = q.split(/[^a-z0-9]+/)
+        .map(t => t.replace(/s$/, ''))
+        .filter(t => t.length > 2 && !STOP_WORDS.has(t));
+
+      const haystack = (p) => `${p.title} ${p.desc} ${p.categoryLabel} ${p.type} ${p.sku} ${p.variantColor}`.toLowerCase();
+      let matches = terms.length ? PRODUCTS.filter(p => terms.some(t => haystack(p).includes(t))) : [];
+      if (maxCents !== null) matches = (matches.length ? matches : PRODUCTS).filter(p => p.priceCents <= maxCents);
+
+      if (matches.length) {
+        const top = [...matches].sort((a, b) => b.rating - a.rating)[0];
+        const others = matches.filter(p => p.id !== top.id).slice(0, 2);
+        let text = `I found <strong>${top.title}</strong> at <strong>${money(top.priceCents)}</strong> — ${top.desc}`;
+        if (others.length) text += `<br><br>Also worth a look: ${others.map(p => `${p.title} (${money(p.priceCents)})`).join(', ')}.`;
+        return { text, product: top };
+      }
+
+      return {
+        text: `I can search our seeded catalog, track orders, or explain returns. Try <em>"leather jacket"</em>, <em>"sneakers under $150"</em>, or <em>"track NM-209412"</em>.`,
+        product: null
+      };
+    }
+
+    // --- Submit handler: never leaves the typing bubble on screen -------
+    async function handleChatSubmit(e) {
+      if (e) e.preventDefault();
+      if (chatBusy) return;
+
+      const input = document.getElementById('chat-input-field');
+      const sendBtn = document.getElementById('chat-send-btn');
+      const query = input.value.trim();
+      if (!query) return;
+
+      chatBusy = true;
+      sendBtn.disabled = true;
+      appendChatMessage(escapeHtml(query), 'user');
+      input.value = '';
+
+      const typingId = appendChatMessage('Thinking with pgvector grounding…', 'assistant', true);
+      let reply;
+      try {
+        reply = await askGateway(query);
+        setChatMode('gateway');
+      } catch (err) {
+        try {
+          reply = { ...localAssistantReply(query), mode: 'demo' };
+        } catch (inner) {
+          reply = { text: 'I hit a snag answering that. Try asking about a product, order, or return.', product: null, mode: 'demo' };
+        }
+        setChatMode('demo');
+      } finally {
+        removeChatMessage(typingId);
+        chatBusy = false;
+        sendBtn.disabled = false;
+      }
+
+      appendChatMessage(reply.text, 'assistant', false, reply.product, reply.mode);
+      input.focus();
+    }
+
+    function appendChatMessage(text, role, isTyping = false, attachedProduct = null, mode = 'gateway') {
+      const container = document.getElementById('chat-messages');
+      const msgDiv = document.createElement('div');
+      const msgId = 'msg_' + Date.now() + Math.random().toString(36).slice(2, 6);
+      msgDiv.className = `chat-msg ${role}`;
+      msgDiv.id = msgId;
+
+      let productCardHtml = '';
+      if (attachedProduct) {
+        productCardHtml = `
+          <div class="ai-product-card">
+            <img src="${attachedProduct.imageUrl}" alt="${escapeHtml(attachedProduct.title)} - ${escapeHtml(attachedProduct.variantColor)}" loading="lazy" decoding="async" onerror="handleImageError(this, '${attachedProduct.type}')" />
+            <div class="ai-product-meta">
+              <h5>${escapeHtml(attachedProduct.title)}</h5>
+              <p>$${(attachedProduct.priceCents / 100).toFixed(2)} • ${attachedProduct.sku}</p>
+              <button onclick="if (confirm('Add ${escapeHtml(attachedProduct.title)} to your cart?')) addToCart('${attachedProduct.id}')" style="margin-top:4px; padding:3px 8px; font-size:10px; background:var(--primary); color:#fff; border:none; border-radius:4px; cursor:pointer;">+ Add to Cart</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const modeTag = role === 'assistant' && !isTyping && mode === 'demo'
+        ? '<span class="msg-mode-tag">⚡ DEMO REPLY · gateway offline</span><br>'
+        : '';
+
+      msgDiv.innerHTML = `
+        <div class="msg-bubble" style="${isTyping ? 'font-style: italic; color: var(--text-dim);' : ''}">
+          ${modeTag}${text}
+          ${productCardHtml}
+        </div>
+        <span class="msg-timestamp">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+      `;
+
+      container.appendChild(msgDiv);
+      container.scrollTop = container.scrollHeight;
+      return msgId;
+    }
+
+    function removeChatMessage(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }
+
+    // Initial render
+    renderProducts(PRODUCTS);
+  </script>
+</body>
+</html>
